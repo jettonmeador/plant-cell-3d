@@ -1,0 +1,24 @@
+/* Tideline brand fonts, served from this project so the activity works
+   offline and on school networks that block Google Fonts.
+   Latin subset of the variable fonts, from Google Fonts. Licenses: OFL-*.txt */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(fraunces-latin.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fraunces-italic-latin.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(inter-latin.woff2) format('woff2');
+}

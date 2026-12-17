@@ -9,6 +9,7 @@
 export const PARTS = [
   {
     id: 'cell-wall',
+    where: 'The thick, stiff outer layer of the whole cell, cut open at the front.',
     the: 'the cell wall',
     job: 'it supports and protects the cell',
     name: 'Cell wall',
@@ -20,6 +21,7 @@ export const PARTS = [
   },
   {
     id: 'cell-membrane',
+    where: 'A thin, see-through layer lining the inside of the outer layer.',
     the: 'the cell membrane',
     job: 'it controls what goes in and out',
     name: 'Cell membrane',
@@ -31,6 +33,7 @@ export const PARTS = [
   },
   {
     id: 'cytoplasm',
+    where: 'The clear jelly that fills the space between all the other parts.',
     the: 'the cytoplasm',
     job: 'it’s the jelly that fills the cell',
     name: 'Cytoplasm',
@@ -42,6 +45,7 @@ export const PARTS = [
   },
   {
     id: 'nucleus',
+    where: 'A large round ball near the left end, cut open so you can see inside.',
     the: 'the nucleus',
     job: 'it holds the cell’s DNA',
     name: 'Nucleus',
@@ -53,6 +57,7 @@ export const PARTS = [
   },
   {
     id: 'nucleolus',
+    where: 'A small dark ball inside the large round ball.',
     the: 'the nucleolus',
     job: 'it makes the pieces of ribosomes',
     name: 'Nucleolus',
@@ -64,6 +69,7 @@ export const PARTS = [
   },
   {
     id: 'ribosomes',
+    where: 'Many tiny dark dots scattered all through the cell.',
     the: 'the ribosomes',
     job: 'they build proteins',
     name: 'Ribosomes',
@@ -75,6 +81,7 @@ export const PARTS = [
   },
   {
     id: 'rough-er',
+    where: 'Wavy, folded sheets wrapped around the large round ball, covered in tiny dots.',
     the: 'the rough ER',
     job: 'it helps make and move proteins',
     name: 'Rough endoplasmic reticulum (rough ER)',
@@ -87,6 +94,7 @@ export const PARTS = [
   },
   {
     id: 'golgi',
+    where: 'A curved stack of flat sacs near the front, with small bubbles at its edges.',
     the: 'the Golgi apparatus',
     job: 'it packs and ships proteins',
     name: 'Golgi apparatus',
@@ -98,6 +106,7 @@ export const PARTS = [
   },
   {
     id: 'smooth-er',
+    where: 'A tangle of smooth tubes lying on the floor near the left end.',
     the: 'the smooth ER',
     job: 'it makes fats and oils',
     name: 'Smooth endoplasmic reticulum (smooth ER)',
@@ -110,6 +119,7 @@ export const PARTS = [
   },
   {
     id: 'chloroplasts',
+    where: 'Green ovals lining the back wall and the floor, slowly drifting.',
     the: 'the chloroplasts',
     job: 'they use sunlight to make sugar',
     name: 'Chloroplasts',
@@ -121,6 +131,7 @@ export const PARTS = [
   },
   {
     id: 'mitochondria',
+    where: 'Small orange bean shapes with folds inside.',
     the: 'the mitochondria',
     job: 'they release energy from sugar',
     name: 'Mitochondria',
@@ -132,6 +143,7 @@ export const PARTS = [
   },
   {
     id: 'vacuole',
+    where: 'The biggest part: a large, pale sac filling the middle of the cell.',
     the: 'the large central vacuole',
     job: 'it stores water and keeps the cell firm',
     name: 'Large central vacuole',
@@ -146,6 +158,9 @@ export const PARTS = [
 
 export const BY_ID = Object.fromEntries(PARTS.map(p => [p.id, p]));
 export const shortName = p => p.short || p.name;
+
+// Screen reader users hear each part's "where" clue in the find-it challenge,
+// so they match a job to a place and a look instead of reading the answer.
 
 // Tour order: outside in, then follow a protein from DNA to shipping, then energy, then storage.
 export const TOUR = ['cell-wall', 'cell-membrane', 'cytoplasm', 'nucleus', 'nucleolus', 'ribosomes',
@@ -164,3 +179,47 @@ export const CHALLENGE = [
   { q: 'Click the folded sacs dotted with ribosomes.', answer: 'rough-er' },
   { q: 'Click the spot inside the nucleus that makes ribosome pieces.', answer: 'nucleolus' }
 ];
+
+// Shown in the animal cell view.
+export const ANIMAL_SHAPE = 'Without a stiff cell wall to hold it, an animal cell relaxes into a rounder, softer shape.';
+
+// "Follow a protein": a second tour. A gold dot travels the real route a
+// protein takes, from the DNA's instructions to outside the cell.
+export const PROTEIN_TOUR = [
+  { part: 'nucleus', title: 'Copy the instructions',
+    text: 'Inside the nucleus, the DNA instructions for one protein are copied. The copy, called messenger RNA, is the gold dot.' },
+  { part: 'nucleus', title: 'Leave the nucleus',
+    text: 'The copy slips out through one of the tiny pores in the nucleus’s double membrane.' },
+  { part: 'rough-er', title: 'Build the protein',
+    text: 'A ribosome on the rough ER reads the copy and links small building blocks, called amino acids, into a long chain. That chain is the protein, and it threads into the rough ER.' },
+  { part: 'rough-er', title: 'Fold and pack',
+    text: 'Inside the rough ER the protein folds into its working shape. Then a bit of the ER pinches off into a tiny bubble, called a vesicle, to carry it.' },
+  { part: 'golgi', title: 'Sort and ship',
+    text: 'The vesicle joins the Golgi apparatus, which finishes the protein, sorts it and packs it into a new vesicle addressed to where it’s needed.' },
+  { part: 'cell-membrane', title: 'Deliver',
+    text: 'This vesicle joins with the cell membrane and releases the protein outside the cell. In plant cells, some of this cargo helps build the cell wall.' }
+];
+
+// Printable worksheet (worksheet.html). Answers come from PARTS above.
+export const WORKSHEET = {
+  title: 'Inside a plant cell: worksheet',
+  intro: 'Use the 3D cell to help you. You can print this page or fill it in on paper.',
+  part1: { title: 'Part 1. Label the cell', text: 'Write the name of each numbered part. Use the word bank.' },
+  part2: { title: 'Part 2. Match the part to its job', text: 'Write the letter of the job next to each part.' },
+  part3: { title: 'Part 3. Plant, animal or both?', text: 'Tick the cells each part is found in.' },
+  part4: {
+    title: 'Part 4. Think about it',
+    questions: [
+      'Plant cells have chloroplasts to make sugar. Why do they also need mitochondria?',
+      'A plant that hasn’t been watered starts to droop. What is happening to the vacuoles in its cells?',
+      'Name, in order, 3 parts a protein passes through on its way out of the cell. What does each part do to it?'
+    ],
+    answers: [
+      'Chloroplasts make sugar, but the cell still has to release the energy stored in that sugar. Mitochondria do that, in plant cells as well as animal cells.',
+      'The vacuoles lose water and shrink, so they stop pushing out against the cell wall. Without that push, the cells go soft and the plant droops.',
+      'Ribosomes on the rough ER build it, the rough ER folds and packs it, and the Golgi apparatus sorts and ships it to the cell membrane.'
+    ]
+  },
+  keyTitle: 'Answer key',
+  keyNote: 'For teachers. Accept answers in the learner’s own words.'
+};

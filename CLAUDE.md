@@ -72,6 +72,6 @@ Save finished work to `main` unless told otherwise.
 ## This project: Inside a plant cell
 
 - Everything above is copied unchanged from the brand kit. Don't edit the brand kit repo from here.
-- New tokens this project needed live in a marked "Project additions" block at the end of `tokens.css` (the stage background, one color per cell part, and studio light colors). The 3D scene reads its colors from these tokens at start-up, so no hex values live in JavaScript or `app.css`.
+- New tokens this project needed live in a marked "Project additions" block at the end of `tokens.css` (the stage background, one color per cell part, studio light colors, and `--tl-width-app`, the page width the nav bar and the app share). The 3D scene reads its colors from these tokens at start-up, so no hex values live in JavaScript or `app.css`.
 - Learner text lives only in `src/content.js`. Keep it at a grade 6-7 reading level and check science changes against OpenStax Biology 2e.
 - After changing `src/`, run `npm run build`, `npm run check` and `npm test`, then look at the screenshots at phone and desktop sizes.

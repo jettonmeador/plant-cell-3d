@@ -28,7 +28,7 @@ function art() {
     }
   });
   return {
-    'cell-wall': { svg: `<rect x="40" y="40" width="720" height="400" rx="30" class="d2-wall"/><rect x="40" y="40" width="720" height="400" rx="30" class="d2-hit-stroke" stroke-width="22"/>`, at: [40, 40] },
+    'cell-wall': { svg: `<rect x="40" y="40" width="720" height="400" rx="30" class="d2-wall"/><rect x="40" y="40" width="720" height="400" rx="30" class="d2-hit-stroke" stroke-width="22"/>`, at: [44, 44] },
     'cell-membrane': { svg: `<rect x="59.5" y="59.5" width="681" height="361" rx="16" class="d2-membrane"/><rect x="59.5" y="59.5" width="681" height="361" rx="16" class="d2-hit-stroke" stroke-width="14"/>`, at: [56, 470 - 46] },
     'cytoplasm': { svg: `<rect x="56" y="56" width="688" height="368" rx="18" class="d2-cyto"/>`, at: [420, 440 - 60] },
     'vacuole': { svg: `<ellipse cx="480" cy="245" rx="200" ry="128" class="d2-vacuole"/>`, at: [480, 245] },
@@ -43,9 +43,9 @@ function art() {
   };
 }
 
-export function createDiagram2D(container) {
-  const wrap = document.createElement('div');
-  wrap.className = 'diagram';
+// The diagram's SVG markup. Also used by the printable worksheet.
+// opts.title / opts.desc override the accessible name; opts.idPrefix keeps ids unique.
+export function diagramMarkup({ title = 'Labeled diagram of a plant cell', desc, idPrefix = 'd2' } = {}) {
   const a = art();
   const order = ['cell-wall', 'cytoplasm', 'cell-membrane', 'vacuole', 'nucleus', 'nucleolus', 'rough-er', 'smooth-er', 'golgi', 'chloroplasts', 'mitochondria', 'ribosomes'];
   const groups = order.map(id => `<g class="d2-part" data-part="${id}">${a[id].svg}</g>`).join('');
@@ -53,10 +53,18 @@ export function createDiagram2D(container) {
     const [x, y] = a[id].at;
     return `<g class="d2-marker" data-for="${id}" transform="translate(${x} ${y})" aria-hidden="true"><circle r="15"/><text y="5.5" text-anchor="middle">${num(id)}</text></g>`;
   }).join('');
-  wrap.innerHTML = `<svg viewBox="20 20 760 440" role="img" aria-labelledby="d2-title d2-desc" class="diagram__svg">
-    <title id="d2-title">Labeled diagram of a plant cell</title>
-    <desc id="d2-desc">A cross-section of a box-shaped plant cell. Numbers on the diagram match the numbered parts list: ${PARTS.map(p => num(p.id) + ' ' + p.name).sort((x, y) => parseInt(x) - parseInt(y)).join(', ')}.</desc>
+  const d = desc || `A cross-section of a box-shaped plant cell. Numbers on the diagram match the numbered parts list: ${PARTS.map(p => num(p.id) + ' ' + p.name).sort((x, y) => parseInt(x) - parseInt(y)).join(', ')}.`;
+  return `<svg viewBox="8 8 784 464" role="img" aria-labelledby="${idPrefix}-title ${idPrefix}-desc" class="diagram__svg">
+    <title id="${idPrefix}-title">${title}</title>
+    <desc id="${idPrefix}-desc">${d}</desc>
     ${groups}<g class="d2-markers">${markers}</g></svg>`;
+}
+
+export function createDiagram2D(container) {
+  const wrap = document.createElement('div');
+  wrap.className = 'diagram';
+  const a = art();
+  wrap.innerHTML = diagramMarkup();
   container.prepend(wrap);
   const svg = wrap.querySelector('svg');
 
@@ -87,11 +95,15 @@ export function createDiagram2D(container) {
     get motion() { return false; },
     setMarkers(on) { svg.classList.toggle('hide-markers', !on); },
     screenPos(id) {
-      const m = svg.querySelector(`[data-for="${id}"]`);
-      if (!m) return null;
-      const r = m.getBoundingClientRect(), c = container.getBoundingClientRect();
-      return { x: r.left + r.width / 2 - c.left, y: r.top - c.top };
+      const at = a[id] && a[id].at;
+      const ctm = svg.getScreenCTM();
+      if (!at || !ctm) return null;
+      const pt = new DOMPoint(at[0], at[1]).matrixTransform(ctm);
+      const c = container.getBoundingClientRect();
+      return { x: pt.x - c.left, y: pt.y - c.top };
     },
+    setCargo() {},
+    get reduced() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; },
     stats() { return null; },
     destroy() { wrap.remove(); }
   };

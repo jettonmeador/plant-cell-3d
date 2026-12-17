@@ -1,0 +1,85 @@
+/* Printable worksheet. Tokens only. The column is the width of a printed page,
+   and the nav bar uses the same column so the logo and title share a left edge. */
+.ws-body .tl-nav__inner,
+.ws { max-width: calc(var(--tl-width-text) + 2 * var(--tl-space-5)); }
+.ws { margin: 0 auto; padding: var(--tl-space-5) var(--tl-space-5) var(--tl-space-8); }
+
+.ws-title { margin: 0 0 var(--tl-space-2); }
+.ws-text { margin: 0 0 var(--tl-space-4); color: var(--tl-text-muted); }
+.ws-actions { display: flex; flex-wrap: wrap; gap: var(--tl-space-3); margin-bottom: var(--tl-space-5); }
+.ws-who { display: flex; flex-wrap: wrap; gap: var(--tl-space-4) var(--tl-space-6); margin-bottom: var(--tl-space-5); }
+.ws-who__field { display: flex; align-items: flex-end; gap: var(--tl-space-2); flex: 1 1 14rem; font-weight: var(--tl-weight-semibold); }
+
+/* A writing line: an input that looks like a line on paper */
+.ws-line {
+  flex: 1; min-width: 0; min-height: 44px;
+  padding: var(--tl-space-1) var(--tl-space-2);
+  font: inherit; color: var(--tl-text);
+  background: transparent;
+  border: 0; border-bottom: var(--tl-border-hairline) solid var(--tl-border-control);
+  border-radius: 0;
+}
+.ws-line:focus-visible { outline: var(--tl-focus-width) solid var(--tl-focus); outline-offset: var(--tl-focus-offset); }
+.ws-line--short { flex: 0 0 auto; width: 3rem; text-align: center; text-transform: uppercase; }
+.ws-lines {
+  display: block; width: 100%; margin-top: var(--tl-space-2);
+  padding: var(--tl-space-2); font: inherit; color: var(--tl-text);
+  background: var(--tl-bg-raised);
+  border: var(--tl-border-hairline) solid var(--tl-border-control);
+  border-radius: var(--tl-radius-sm); resize: vertical;
+}
+.ws-lines:focus-visible { outline: var(--tl-focus-width) solid var(--tl-focus); outline-offset: var(--tl-focus-offset); }
+
+.ws-section { padding-top: var(--tl-space-5); margin-top: var(--tl-space-5); border-top: var(--tl-border-accent) solid var(--tl-accent); }
+.ws-h { margin: 0 0 var(--tl-space-2); }
+
+.ws-diagram { background: var(--tl-bg-raised); border: var(--tl-border-hairline) solid var(--tl-border); border-radius: var(--tl-radius-sm); padding: var(--tl-space-3); }
+.ws-bank { margin: var(--tl-space-4) 0; line-height: var(--tl-leading-normal); }
+.ws-bank__title { font-weight: var(--tl-weight-semibold); }
+.ws-blanks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--tl-space-1) var(--tl-space-6); }
+.ws-blank { display: flex; align-items: flex-end; gap: var(--tl-space-2); }
+.ws-blank > label { min-width: 1.75rem; font-weight: var(--tl-weight-semibold); }
+
+.ws-match { display: grid; grid-template-columns: 1fr 1fr; gap: var(--tl-space-5); }
+.ws-match__parts, .ws-match__jobs { list-style: none; margin: 0; padding: 0; }
+.ws-match__row { display: flex; align-items: flex-end; gap: var(--tl-space-3); }
+.ws-match__jobs li { display: flex; gap: var(--tl-space-3); min-height: 44px; align-items: flex-end; padding-bottom: var(--tl-space-1); }
+.ws-letter { font-weight: var(--tl-weight-semibold); min-width: 1.25rem; }
+
+.ws-table { width: 100%; border-collapse: collapse; }
+.ws-table th, .ws-table td { padding: var(--tl-space-2) var(--tl-space-3); border-bottom: var(--tl-border-hairline) solid var(--tl-border); text-align: left; }
+.ws-table thead th { font-size: var(--tl-text-sm); }
+.ws-table tbody th { font-weight: var(--tl-weight-regular); }
+.ws-table td { text-align: center; width: 8rem; }
+.ws-table thead th + th { text-align: center; }
+.ws-check { width: 24px; height: 24px; margin: 0; accent-color: var(--tl-action); }
+
+.ws-think { margin: 0; padding-left: var(--tl-space-5); }
+.ws-think li + li { margin-top: var(--tl-space-4); }
+
+.ws-key { margin-top: var(--tl-space-8); padding: var(--tl-space-5); background: var(--tl-bg-raised); border: var(--tl-border-hairline) solid var(--tl-border); border-radius: var(--tl-radius-sm); }
+.ws-key__h { margin: 0 0 var(--tl-space-2); }
+.ws-key__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--tl-space-5); margin-bottom: var(--tl-space-4); }
+.ws-key__list { margin: 0; padding-left: var(--tl-space-5); font-size: var(--tl-text-sm); line-height: var(--tl-leading-normal); }
+.ws-key__plain { list-style: none; padding-left: 0; }
+
+@media (max-width: 600px) {
+  .ws-diagram .d2-marker circle { r: 24px; stroke-width: 2.5; }
+  .ws-diagram .d2-marker text { font-size: 26px; transform: translateY(3px); }
+  .ws-match { grid-template-columns: 1fr; }
+  .ws-table td { width: auto; }
+  .ws-table th, .ws-table td { padding: var(--tl-space-2); }
+}
+
+@media print {
+  .ws-screen { display: none; }
+  body.ws-body { background: var(--tl-bg-raised); }
+  .ws { max-width: none; padding: 0; }
+  .ws-section { break-inside: avoid; }
+  .ws-section:first-of-type { break-inside: auto; }
+  .ws-diagram { border: 0; padding: 0; }
+  .ws-lines { min-height: 6rem; border-width: 0 0 var(--tl-border-hairline); border-radius: 0; resize: none; }
+  .ws-key { break-before: page; border: 0; padding: 0; }
+  .ws-diagram .d2-marker circle { r: 15px; stroke-width: 1.5; }
+  .ws-diagram .d2-marker text { font-size: 16px; transform: none; }
+}

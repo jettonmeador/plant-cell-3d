@@ -160,6 +160,10 @@
    The 3D scene reads these at start-up, so the model's colors are tokens too.
    ===================================================================== */
 :root {
+  /* Page width for this app: wider than --tl-width-content so the model has room.
+     The nav and the page body share it, so everything sits on one grid. */
+  --tl-width-app: 84rem;
+
   /* Stage behind the 3D model: a clean, pale, slightly cooler paper */
   --tl-stage-bg: #F1F0EA;
 
