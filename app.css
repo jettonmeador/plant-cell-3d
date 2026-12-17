@@ -24,8 +24,17 @@
 .app__title { margin-bottom: var(--tl-space-2); }
 .app__lead { margin: 0; max-width: var(--tl-measure); color: var(--tl-text-muted); font-size: var(--tl-text-reading); }
 .app__grid { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: var(--tl-space-6); align-items: start; }
-.app__foot { margin-top: var(--tl-space-7); padding-top: var(--tl-space-4); border-top: var(--tl-border-hairline) solid var(--tl-border); font-size: var(--tl-text-sm); color: var(--tl-text-muted); }
-.app__foot p { margin: 0 0 var(--tl-space-2); }
+.app__foot { margin: var(--tl-space-6) 0 0; font-size: var(--tl-text-sm); }
+
+/* Studio footer: hairline rule, logo lockup and small muted text, as in the brand kit's
+   style guide. It shares the app's column so its left edge lines up with the logo above. */
+.site-foot { border-top: var(--tl-border-hairline) solid var(--tl-border); font-size: var(--tl-text-sm); color: var(--tl-text-muted); }
+.site-foot__inner { max-width: var(--tl-width-app); margin: 0 auto; padding: var(--tl-space-6) var(--tl-space-5) var(--tl-space-8); }
+.site-foot__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--tl-space-4); margin-bottom: var(--tl-space-4); }
+.site-foot__logo { display: block; height: 40px; width: auto; }
+.site-foot__nav { display: flex; flex-wrap: wrap; gap: var(--tl-space-1) var(--tl-space-5); }
+.site-foot__nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.site-foot p { margin: 0 0 var(--tl-space-2); max-width: var(--tl-width-text); }
 .app__noscript { padding: var(--tl-space-5); }
 
 /* ---------- Stage ---------- */
@@ -280,3 +289,20 @@ body[data-mode="challenge"] .part-btn__swatch { visibility: hidden; }
   .d2-marker circle { r: 30px; stroke-width: 3; }
   .d2-marker text { font-size: 32px; transform: translateY(5px); }
 }
+
+/* ---------- Listen (read-aloud) ---------- */
+.listen { align-self: flex-start; margin: 0 0 var(--tl-space-3); }
+.listen__icon { flex: none; }
+.listen__icon--stop { display: none; }
+.listen.is-on .listen__icon--play { display: none; }
+.listen.is-on .listen__icon--stop { display: block; }
+.listen.is-on { background: var(--tl-action); color: var(--tl-text-on-brand); border-color: var(--tl-action); }
+
+/* ---------- Challenge results card ---------- */
+.results { margin-top: var(--tl-space-5); padding-top: var(--tl-space-4); border-top: var(--tl-border-hairline) solid var(--tl-border); }
+.results__text { margin: 0 0 var(--tl-space-4); font-size: var(--tl-text-sm); color: var(--tl-text-muted); }
+.results .tl-field { margin-bottom: var(--tl-space-4); max-width: none; }
+textarea.results__out { min-height: 8.5rem; font-size: var(--tl-text-sm); resize: none; }
+.results__status { margin: var(--tl-space-3) 0 0; font-size: var(--tl-text-sm); font-weight: var(--tl-weight-semibold); }
+.results__status:empty { display: none; }
+.listen.is-on:hover { color: var(--tl-text-on-brand); background: var(--tl-action-hover); border-color: var(--tl-action-hover); }

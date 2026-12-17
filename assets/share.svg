@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <!-- Share preview for "Inside a plant cell". Brand illustration rules: flat fills,
+       the six-colour palette, one off-centre subject, a shoreline, no words or logos. -->
+  <rect width="1200" height="630" fill="#FAF8F3"/>
+  <circle cx="1060" cy="120" r="210" fill="#FDF4DA"/>
+  <!-- shoreline -->
+  <path d="M0 520 C 150 495 280 545 430 522 S 720 495 880 520 S 1100 545 1200 515 V630 H0Z" fill="#E8F2F0"/>
+  <path d="M0 520 C 150 495 280 545 430 522 S 720 495 880 520 S 1100 545 1200 515" fill="none" stroke="#0F766E" stroke-width="3" stroke-linecap="round"/>
+  <path d="M90 572 C 190 556 290 588 400 570" fill="none" stroke="#0F766E" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+  <!-- the cell -->
+  <g transform="translate(430 120)">
+    <rect x="0" y="0" width="600" height="330" rx="34" fill="#0F766E"/>
+    <rect x="20" y="20" width="560" height="290" rx="20" fill="#E8F2F0"/>
+    <rect x="30" y="30" width="540" height="270" rx="14" fill="none" stroke="#FBBF24" stroke-width="4"/>
+    <!-- vacuole -->
+    <ellipse cx="365" cy="168" rx="165" ry="96" fill="#FAF8F3" stroke="#1F2421" stroke-width="2"/>
+    <!-- nucleus -->
+    <circle cx="128" cy="118" r="58" fill="#FBBF24" stroke="#1F2421" stroke-width="2"/>
+    <circle cx="138" cy="126" r="19" fill="#1F2421"/>
+    <!-- rough ER arcs -->
+    <path d="M196 102 A72 72 0 0 1 176 186 M210 92 A88 88 0 0 1 186 204" fill="none" stroke="#0F766E" stroke-width="6" stroke-linecap="round"/>
+    <!-- golgi -->
+    <path d="M86 236 q30 18 60 0 M80 252 q36 20 72 0 M84 268 q32 18 64 0" fill="none" stroke="#FBBF24" stroke-width="7" stroke-linecap="round"/>
+    <!-- chloroplasts -->
+    <g fill="#0F766E">
+      <ellipse cx="262" cy="52" rx="26" ry="11"/><ellipse cx="340" cy="50" rx="26" ry="11"/><ellipse cx="418" cy="52" rx="26" ry="11"/><ellipse cx="496" cy="54" rx="26" ry="11"/>
+      <ellipse cx="548" cy="132" rx="11" ry="26"/><ellipse cx="548" cy="212" rx="11" ry="26"/>
+      <ellipse cx="300" cy="282" rx="26" ry="11"/><ellipse cx="400" cy="284" rx="26" ry="11"/><ellipse cx="488" cy="280" rx="26" ry="11"/>
+    </g>
+    <g fill="#E8F2F0">
+      <circle cx="252" cy="52" r="4"/><circle cx="264" cy="52" r="4"/><circle cx="276" cy="52" r="4"/>
+      <circle cx="330" cy="50" r="4"/><circle cx="342" cy="50" r="4"/><circle cx="354" cy="50" r="4"/>
+      <circle cx="408" cy="52" r="4"/><circle cx="420" cy="52" r="4"/><circle cx="432" cy="52" r="4"/>
+      <circle cx="486" cy="54" r="4"/><circle cx="498" cy="54" r="4"/><circle cx="510" cy="54" r="4"/>
+    </g>
+    <!-- mitochondria -->
+    <g fill="#FDF4DA" stroke="#1F2421" stroke-width="2">
+      <ellipse cx="208" cy="268" rx="24" ry="11"/><ellipse cx="60" cy="60" rx="11" ry="22"/>
+    </g>
+    <path d="M190 268 l5 -6 l5 12 l5 -12 l5 12 l5 -12 l5 12 l5 -6" fill="none" stroke="#1F2421" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- ribosomes -->
+    <g fill="#1F2421">
+      <circle cx="232" cy="96" r="3"/><circle cx="242" cy="140" r="3"/><circle cx="58" cy="168" r="3"/><circle cx="250" cy="226" r="3"/><circle cx="520" cy="250" r="3"/><circle cx="212" cy="58" r="3"/><circle cx="48" cy="210" r="3"/>
+    </g>
+  </g>
+</svg>

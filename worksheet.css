@@ -1,6 +1,7 @@
 /* Printable worksheet. Tokens only. The column is the width of a printed page,
    and the nav bar uses the same column so the logo and title share a left edge. */
 .ws-body .tl-nav__inner,
+.ws-body .site-foot__inner,
 .ws { max-width: calc(var(--tl-width-text) + 2 * var(--tl-space-5)); }
 .ws { margin: 0 auto; padding: var(--tl-space-5) var(--tl-space-5) var(--tl-space-8); }
 

@@ -1,0 +1,42 @@
+/* One-page teacher guide. Tokens only. Same column as the worksheet so the logo,
+   title and footer share a left edge. Prints on one Letter or A4 page. */
+.tg-body .tl-nav__inner,
+.tg-body .site-foot__inner,
+.tg { max-width: calc(var(--tl-width-text) + 2 * var(--tl-space-5)); }
+.tg { margin: 0 auto; padding: var(--tl-space-5) var(--tl-space-5) var(--tl-space-7); }
+.tg-kicker { margin: 0 0 var(--tl-space-2); }
+.tg-title { margin: 0 0 var(--tl-space-3); }
+.tg-lead { margin: 0 0 var(--tl-space-4); font-size: var(--tl-text-md); line-height: var(--tl-leading-normal); }
+.tg-section { margin-top: var(--tl-space-5); padding-top: var(--tl-space-4); border-top: var(--tl-border-accent) solid var(--tl-accent); }
+.tg-h { margin: 0 0 var(--tl-space-2); }
+.tg-section p { margin: 0 0 var(--tl-space-2); }
+.tg-standard { margin-top: var(--tl-space-3) !important; padding: var(--tl-space-3) var(--tl-space-4); background: var(--tl-bg-raised); border: var(--tl-border-hairline) solid var(--tl-border); border-radius: var(--tl-radius-sm); }
+.tg-list { margin: 0; padding-left: var(--tl-space-5); }
+.tg-list li + li { margin-top: var(--tl-space-1); }
+.tg-plan { width: 100%; border-collapse: collapse; }
+.tg-plan th, .tg-plan td { padding: var(--tl-space-2) var(--tl-space-3) var(--tl-space-2) 0; border-bottom: var(--tl-border-hairline) solid var(--tl-border); text-align: left; vertical-align: top; }
+.tg-plan thead th { font-size: var(--tl-text-sm); }
+.tg-plan tbody th { white-space: nowrap; font-weight: var(--tl-weight-semibold); width: 6.5rem; }
+.tg-mis { margin: 0; }
+.tg-mis dt { font-weight: var(--tl-weight-semibold); margin-top: var(--tl-space-3); }
+.tg-mis dd { margin: var(--tl-space-1) 0 0; }
+
+@media (max-width: 600px) {
+  .tg-plan tbody th { width: auto; white-space: normal; }
+}
+
+@media print {
+  .tg-screen { display: none; }
+  body.tg-body { background: var(--tl-bg-raised); font-size: var(--tl-text-sm); line-height: var(--tl-leading-snug); }
+  .tg { max-width: none; padding: 0; }
+  .tg-title { font-size: var(--tl-text-lg); margin-bottom: var(--tl-space-1); }
+  .tg-lead { display: none; }
+  .tg-section { margin-top: var(--tl-space-2); padding-top: var(--tl-space-2); border-top-width: var(--tl-border-thick); }
+  .tg-h { font-size: var(--tl-text-base); margin-bottom: var(--tl-space-1); }
+  .tg-standard { margin-top: var(--tl-space-3) !important; padding: var(--tl-space-1) var(--tl-space-2); }
+  .tg-plan th, .tg-plan td { padding: var(--tl-space-1) var(--tl-space-2) var(--tl-space-1) 0; }
+  .tg-mis dt { margin-top: var(--tl-space-1); }
+  .tg-kicker { margin-bottom: var(--tl-space-1); }
+  .tg-section p { margin-bottom: var(--tl-space-1); }
+}
+@page { margin: 0.4in; }

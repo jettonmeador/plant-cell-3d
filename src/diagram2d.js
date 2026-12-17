@@ -45,13 +45,14 @@ function art() {
 
 // The diagram's SVG markup. Also used by the printable worksheet.
 // opts.title / opts.desc override the accessible name; opts.idPrefix keeps ids unique.
-export function diagramMarkup({ title = 'Labeled diagram of a plant cell', desc, idPrefix = 'd2' } = {}) {
+export function diagramMarkup({ title = 'Labeled diagram of a plant cell', desc, idPrefix = 'd2', numbers = null } = {}) {
+  const n = id => (numbers ? numbers[id] : num(id));
   const a = art();
   const order = ['cell-wall', 'cytoplasm', 'cell-membrane', 'vacuole', 'nucleus', 'nucleolus', 'rough-er', 'smooth-er', 'golgi', 'chloroplasts', 'mitochondria', 'ribosomes'];
   const groups = order.map(id => `<g class="d2-part" data-part="${id}">${a[id].svg}</g>`).join('');
   const markers = order.map(id => {
     const [x, y] = a[id].at;
-    return `<g class="d2-marker" data-for="${id}" transform="translate(${x} ${y})" aria-hidden="true"><circle r="15"/><text y="5.5" text-anchor="middle">${num(id)}</text></g>`;
+    return `<g class="d2-marker" data-for="${id}" transform="translate(${x} ${y})" aria-hidden="true"><circle r="15"/><text y="5.5" text-anchor="middle">${n(id)}</text></g>`;
   }).join('');
   const d = desc || `A cross-section of a box-shaped plant cell. Numbers on the diagram match the numbered parts list: ${PARTS.map(p => num(p.id) + ' ' + p.name).sort((x, y) => parseInt(x) - parseInt(y)).join(', ')}.`;
   return `<svg viewBox="8 8 784 464" role="img" aria-labelledby="${idPrefix}-title ${idPrefix}-desc" class="diagram__svg">

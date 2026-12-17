@@ -1,7 +1,7 @@
 // App wiring: parts list, info card, the two tours, find-it challenge, toggles.
 // The 3D model lives in a separate bundle (dist/scene3d.js) that loads only
 // when the device can show WebGL. Everything else works with the 2D diagram.
-import { PARTS, BY_ID, TOUR, CHALLENGE, PROTEIN_TOUR, ANIMAL_SHAPE, shortName } from './content.js';
+import { PARTS, BY_ID, TOUR, CHALLENGE, PROTEIN_TOUR, ANIMAL_SHAPE, ANIMAL_EXTRA, PROTEIN_KEY, LISTEN, RESULTS, shortName } from './content.js';
 import { createDiagram2D } from './diagram2d.js';
 
 const $ = s => document.querySelector(s);
@@ -158,6 +158,7 @@ function onPick(id, at) {
 
 // ---------- Selecting a part ----------
 function select(id, { fly = true, speak = true } = {}) {
+  stopSpeech();
   selected = id;
   if (view) { view.setSelected(id); if (fly) view.flyTo(id); }
   labelAt = null;
@@ -168,12 +169,70 @@ function select(id, { fly = true, speak = true } = {}) {
   if (speak && id) { const p = BY_ID[id]; announce(`${p.name}. ${p.does}`); }
 }
 
+// ---------- Listen: read a card aloud with the browser's own speech ----------
+// Off until a learner presses Listen. Stops on Stop reading, Escape, or when
+// the card changes. Long text is spoken a sentence at a time, because some
+// browsers cut off a single long utterance.
+const canSpeak = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
+let speaking = false, speakRun = 0;
+const ICON_SPEAKER = '<svg class="listen__icon listen__icon--play" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.5 7a4 4 0 0 1 0 6M15.5 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const ICON_STOP = '<svg class="listen__icon listen__icon--stop" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><rect x="5" y="5" width="10" height="10" rx="1" fill="currentColor"/></svg>';
+function listenButton() {
+  if (!canSpeak) return '';
+  return `<button type="button" class="tl-btn tl-btn--secondary tl-btn--sm listen${speaking ? ' is-on' : ''}" data-listen>${ICON_SPEAKER}${ICON_STOP}<span class="listen__text">${speaking ? LISTEN.stop : LISTEN.start}</span></button>`;
+}
+function setSpeaking(on) {
+  speaking = on;
+  document.querySelectorAll('[data-listen]').forEach(b => {
+    b.classList.toggle('is-on', on);
+    b.querySelector('.listen__text').textContent = on ? LISTEN.stop : LISTEN.start;
+  });
+}
+function stopSpeech() {
+  if (!canSpeak) return;
+  speakRun++;
+  if (speaking || window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel();
+  if (speaking) setSpeaking(false);
+}
+function cardSpeech(card) {
+  const copy = card.cloneNode(true);
+  copy.querySelectorAll('[data-listen], .visually-hidden, .tl-label, .protein__key, .tl-btn-group').forEach(n => n.remove());
+  return [...copy.querySelectorAll('h3, h4, p')]
+    .map(el => el.textContent.replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .map(t => /[.?!:]$/.test(t) ? t : t + '.')
+    .join(' ');
+}
+function speakCard(card) {
+  stopSpeech();
+  const run = ++speakRun;
+  const sentences = cardSpeech(card).match(/[^.?!]+[.?!]+["”’]?|[^.?!]+$/g) || [];
+  if (!sentences.length) return;
+  const voices = window.speechSynthesis.getVoices();
+  const voice = voices.find(v => /^en(-|_)US/i.test(v.lang) && v.localService) || voices.find(v => /^en/i.test(v.lang));
+  sentences.forEach((text, i) => {
+    const u = new SpeechSynthesisUtterance(text.trim());
+    u.lang = 'en-US'; u.rate = 0.95;
+    if (voice) u.voice = voice;
+    if (i === sentences.length - 1) u.onend = () => { if (run === speakRun) setSpeaking(false); };
+    u.onerror = () => { if (run === speakRun) { speakRun++; window.speechSynthesis.cancel(); setSpeaking(false); } };
+    window.speechSynthesis.speak(u);
+  });
+  setSpeaking(true);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-listen]'); if (!b) return;
+  if (speaking) stopSpeech(); else speakCard(b.closest('.info'));
+});
+window.addEventListener('pagehide', stopSpeech);
+
 function cardHTML(p, { headingLevel = 3, extra = '' } = {}) {
   const h = `h${headingLevel}`;
   const yes = p.animal === 'yes';
   return `<article class="info tl-card tl-card--accent">
     ${extra}
     <${h} class="info__name">${esc(p.name)}</${h}>
+    ${listenButton()}
     <p class="info__does">${esc(p.does)}</p>
     <h4 class="info__sub">Think of it like</h4>
     <p class="info__like">${esc(p.like)}</p>
@@ -251,6 +310,7 @@ $('#parts-list').addEventListener('focusout', () => { if (mode !== 'challenge' &
 
 // ---------- Modes ----------
 function setMode(m) {
+  stopSpeech();
   const was = mode;
   mode = m;
   document.querySelectorAll('.modes__btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
@@ -358,8 +418,9 @@ function goProtein(i, { focus = true } = {}) {
     `<article class="info tl-card tl-card--accent">
       <span class="tl-label">${esc(shortName(part))}</span>
       <h3 class="info__name focus-start" tabindex="-1">${esc(s.title)}</h3>
+      ${listenButton()}
       <p class="info__does">${esc(s.text)}</p>
-      ${view && view.kind === '3d' ? '<p class="protein__key"><span class="protein__dot" aria-hidden="true"></span>Watch the gold dot: it’s the instructions, then the protein.</p>' : ''}
+      ${view && view.kind === '3d' ? `<p class="protein__key"><span class="protein__dot" aria-hidden="true"></span>${i < 2 ? PROTEIN_KEY.copy : PROTEIN_KEY.protein}</p>` : ''}
     </article>` + tourNav(i, PROTEIN_TOUR.length, last, 'Finish');
   $('#tour-back').addEventListener('click', () => goProtein(state.protein - 1));
   if (last) $('#tour-done').addEventListener('click', finishProtein);
@@ -405,7 +466,7 @@ function startChallenge() {
   // Fresh numbers every round, so learners find parts instead of remembering numbers.
   const nums = {};
   shuffle(TOUR.slice()).forEach((id, i) => { nums[id] = i + 1; });
-  state.ch = { qs, i: 0, score: 0, tries: 0, solved: false, nums, revealed: new Set() };
+  state.ch = { qs, i: 0, score: 0, tries: 0, solved: false, nums, revealed: new Set(), missed: [] };
   renderQuestion();
   renderList();
   renderMarkers();
@@ -434,7 +495,7 @@ function answer(id) {
   const fb = $('#ch-feedback');
   if (id === q.answer) {
     c.solved = true;
-    if (c.tries === 1) c.score++;
+    if (c.tries === 1) c.score++; else c.missed.push(q.answer);
     select(id, { speak: false });
     fb.innerHTML = `<p class="tl-quiz__feedback is-correct"><strong>Correct.</strong> Part ${c.nums[id]} is ${esc(p.the)}: ${esc(p.job)}.</p>`;
     const last = c.i === c.qs.length - 1;
@@ -474,11 +535,66 @@ function renderChallengeEnd() {
     <h3 class="info__name focus-start" tabindex="-1">You found ${c.score} of ${c.qs.length} on the first try</h3>
     <p class="info__does">${msg}</p>
     <div class="tl-btn-group"><button type="button" class="tl-btn tl-btn--primary" id="ch-again">Play again</button><button type="button" class="tl-btn tl-btn--secondary" data-go="explore">Back to exploring</button></div>
+    <section class="results" aria-labelledby="results-h">
+      <h4 class="info__sub" id="results-h">${RESULTS.title}</h4>
+      <p class="results__text">${RESULTS.text}</p>
+      <div class="tl-field" id="results-field">
+        <label class="tl-label-text" for="results-name">${RESULTS.nameLabel}</label>
+        <input class="tl-input" id="results-name" type="text" autocomplete="off" spellcheck="false" maxlength="60">
+        <p class="tl-error-message" id="results-error" hidden>${RESULTS.needName}</p>
+      </div>
+      <div class="tl-field">
+        <label class="tl-label-text" for="results-out">${RESULTS.previewLabel}</label>
+        <textarea class="tl-input results__out" id="results-out" readonly rows="5"></textarea>
+      </div>
+      <button type="button" class="tl-btn tl-btn--secondary" id="results-copy">${RESULTS.copy}</button>
+      <p class="results__status" id="results-status" role="status"></p>
+    </section>
   </div>`;
+  wireResults(c);
   $('#ch-again').addEventListener('click', () => { startChallenge(); $('#challenge-body .focus-start').focus(); });
   $('#challenge-body .focus-start').focus();
   setSheetTitle('Challenge complete');
   announce(`Challenge complete. You found ${c.score} of ${c.qs.length} on the first try.`);
+}
+
+// ---------- Challenge results to paste into the class LMS ----------
+// Plain text only. Nothing is stored or sent: the text lives on this page until
+// the learner copies it.
+function resultsText(c, name) {
+  const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  const missed = c.missed.map(id => shortName(BY_ID[id]));
+  return [
+    RESULTS.heading,
+    `Name: ${name || ''}`,
+    `Date: ${date}`,
+    `Score: ${c.score} of ${c.qs.length} found on the first try`,
+    `Missed on the first try: ${missed.length ? missed.join(', ') : RESULTS.missedNone}`
+  ].join('\n');
+}
+function wireResults(c) {
+  const name = $('#results-name'), out = $('#results-out'), status = $('#results-status');
+  const field = $('#results-field'), err = $('#results-error');
+  const refresh = () => { out.value = resultsText(c, name.value.trim()); };
+  const showError = on => {
+    field.classList.toggle('tl-field--error', on);
+    err.hidden = !on;
+    if (on) name.setAttribute('aria-describedby', 'results-error'); else name.removeAttribute('aria-describedby');
+    name.setAttribute('aria-invalid', String(on));
+  };
+  refresh();
+  name.addEventListener('input', () => { refresh(); status.textContent = ''; if (name.value.trim()) showError(false); });
+  $('#results-copy').addEventListener('click', async () => {
+    if (!name.value.trim()) { showError(true); name.focus(); status.textContent = ''; return; }
+    refresh();
+    let done = false;
+    try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(out.value); done = true; } } catch (e) { done = false; }
+    if (!done) {
+      out.focus(); out.select();
+      try { done = document.execCommand('copy'); } catch (e) { done = false; }
+    }
+    status.textContent = done ? RESULTS.copied : RESULTS.copyFailed;
+  });
 }
 
 // ---------- Phone bottom sheet ----------
@@ -541,7 +657,7 @@ function setupToggles() {
     if (mode === 'challenge') { announce('Finish or leave the challenge to compare cells.'); return; }
     if (mode === 'tour') setMode('explore');
     setAnimal(!animal);
-    announce(animal ? `Animal cell view. The cell wall, chloroplasts and large central vacuole have faded out. ${ANIMAL_SHAPE}` : 'Plant cell view. All parts are showing.');
+    announce(animal ? `Animal cell view. The cell wall, chloroplasts and large central vacuole have faded out. ${ANIMAL_SHAPE} ${ANIMAL_EXTRA}` : 'Plant cell view. All parts are showing.');
   });
   motionBtn.addEventListener('click', () => {
     const paused = motionBtn.getAttribute('aria-pressed') !== 'true';
@@ -583,11 +699,12 @@ viewEl.addEventListener('keydown', e => {
   e.preventDefault();
 });
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && speaking) { stopSpeech(); return; }
   if (e.key === 'Escape' && mode === 'explore' && selected) clearSelection(false);
 });
 
 // ---------- Start ----------
-$('#animal-shape').textContent = ANIMAL_SHAPE;
+$('#animal-shape').textContent = `${ANIMAL_SHAPE} ${ANIMAL_EXTRA}`;
 renderList();
 renderExplore();
 document.body.dataset.mode = mode;

@@ -5,7 +5,7 @@
   "description": "Tideline Learning Studio: an explorable 3D plant cell for grade 7 life science",
   "scripts": {
     "build": "esbuild src/main.js src/scene3d-entry.js src/worksheet.js --bundle --minify --format=iife --target=es2019 --outdir=dist --entry-names=[name] && mv dist/scene3d-entry.js dist/scene3d.js",
-    "check": "node scripts/check.cjs index.html worksheet.html",
+    "check": "node scripts/check.cjs index.html worksheet.html teacher.html",
     "test": "node scripts/test.cjs"
   },
   "dependencies": {

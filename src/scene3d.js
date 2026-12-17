@@ -15,7 +15,7 @@ import {
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const token = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const color = name => new Color(token(name) || '#888888');
@@ -52,15 +52,41 @@ function ease(t) {
   return 3 * (1 - u) * (1 - u) * u * y1 + 3 * (1 - u) * u * u * y2 + u * u * u;
 }
 
+// Straight sides are split into short steps so the outline can bend when the
+// cell relaxes into its rounder animal shape.
 function roundedRect(shape, w, h, r, hole = false) {
   const x = -w / 2, y = -h / 2;
   const s = hole ? new Path() : shape;
+  const line = (x1, y1) => {
+    const p = s.currentPoint, n = Math.max(1, Math.ceil(Math.hypot(x1 - p.x, y1 - p.y) / 0.35));
+    for (let i = 1; i <= n; i++) s.lineTo(p.x + (x1 - p.x) * i / n, p.y + (y1 - p.y) * i / n);
+  };
   s.moveTo(x + r, y);
-  s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
-  s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
-  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+  line(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+  line(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  line(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  line(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
   return s;
+}
+// A rounded box with its flat faces divided into a grid (finer near the edges),
+// so it can bend smoothly into the animal cell shape.
+function softBoxGeometry(w, h, d, r, segs) {
+  const g = new BoxGeometry(w, h, d, ...segs);
+  g.deleteAttribute('normal'); g.deleteAttribute('uv');
+  const half = [w / 2, h / 2, d / 2];
+  const pos = g.attributes.position, v = new Vector3(), inner = new Vector3();
+  const squeeze = (c, hh) => { const t = Math.min(1, Math.abs(c) / hh); return Math.sign(c) * hh * (1 - (1 - t) ** 1.8); };
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    v.set(squeeze(v.x, half[0]), squeeze(v.y, half[1]), squeeze(v.z, half[2]));
+    inner.set(MathUtils.clamp(v.x, -half[0] + r, half[0] - r), MathUtils.clamp(v.y, -half[1] + r, half[1] - r), MathUtils.clamp(v.z, -half[2] + r, half[2] - r));
+    const off = v.clone().sub(inner);
+    if (off.lengthSq() > 1e-9) v.copy(inner).add(off.setLength(r));
+    pos.setXYZ(i, v.x, v.y, v.z);
+  }
+  const merged = mergeVertices(g, 1e-4);
+  merged.computeVertexNormals();
+  return merged;
 }
 function ellipsePath(cx, cy, rx, ry) {
   const p = new Path();
@@ -73,16 +99,17 @@ function rng(seed) { return () => { seed = (seed * 16807) % 2147483647; return (
 
 // ---- Animal cell shape ----
 // With no wall to hold it, the cell relaxes from a box into a rounded,
-// pillow-like shape. Points on the box surface move onto a superellipsoid;
-// points deep inside barely move, so organelles keep their places.
-const SOFT = { a: MEM.w / 2, b: MEM.h / 2, c: MEM.d / 2, n: 2.4 };
+// egg-like shape: a little shorter, a little plumper, with no corners.
+// Every point moves along its line from the center by the same share as the
+// surface does in that direction, so parts deep inside move together with the
+// membrane and nothing ends up poking outside it.
+const BOXH = { a: MEM.w / 2, b: MEM.h / 2, c: MEM.d / 2 };
+const SOFT = { a: 4.5, b: 2.95, c: 2.95, n: 2.2 };
 function relax(p, out = new Vector3()) {
-  const ax = Math.abs(p.x) / SOFT.a, ay = Math.abs(p.y) / SOFT.b, az = Math.abs(p.z) / SOFT.c;
-  const rbox = Math.max(ax, ay, az);
+  const rbox = Math.max(Math.abs(p.x) / BOXH.a, Math.abs(p.y) / BOXH.b, Math.abs(p.z) / BOXH.c);
   if (rbox < 1e-6) return out.copy(p);
-  const s = Math.pow(ax ** SOFT.n + ay ** SOFT.n + az ** SOFT.n, 1 / SOFT.n);
-  const w = Math.min(1, rbox) ** 2;
-  return out.copy(p).multiplyScalar(1 + w * (rbox / s - 1));
+  const s = Math.pow(Math.abs(p.x / SOFT.a) ** SOFT.n + Math.abs(p.y / SOFT.b) ** SOFT.n + Math.abs(p.z / SOFT.c) ** SOFT.n, 1 / SOFT.n);
+  return out.copy(p).multiplyScalar(rbox / s);
 }
 // Adds the relaxed shape to a geometry (in world space) as a morph target.
 function addRelaxMorph(geo) {
@@ -186,7 +213,7 @@ export function createScene3D(container, { onFail } = {}) {
   }
 
   // ---- Cell membrane: slightly translucent skin, with a pale lining inside ----
-  const memGeo = new RoundedBoxGeometry(MEM.w, MEM.h, MEM.d, 4, MEM.r);
+  const memGeo = softBoxGeometry(MEM.w, MEM.h, MEM.d, MEM.r, [18, 12, 12]);
   const memMesh = reg('cell-membrane', new Mesh(memGeo, mat('--tl-cell-membrane', { opacity: 0.7, rough: 0.5 })), { cut: CUT, morph: true });
   memMesh.renderOrder = 2;
   reg('cell-membrane', new Mesh(memGeo, mat('--tl-cell-membrane-inner', { side: BackSide, rough: 0.95 })), { cut: CUT, morph: true });
@@ -563,12 +590,12 @@ export function createScene3D(container, { onFail } = {}) {
     'cytoplasm': new Vector3(-1.0, 1.0, 0),
     'nucleus': new Vector3(-3.0, 1.25, -0.4),
     'nucleolus': new Vector3(-3.05, 0.25, 0.25),
-    'ribosomes': nearest(freeRibo, new Vector3(1.2, 1.4, -1.0)),
+    'ribosomes': nearest(freeRibo, new Vector3(1.4, -1.5, 1.9)),
     'rough-er': new Vector3(-3.2, -1.65, 0.45),
     'smooth-er': new Vector3(-3.0, -2.25, 1.5),
     'golgi': new Vector3(-0.8, -0.5, 1.7),
     'chloroplasts': new Vector3(2.6, 1.62, -2.2),
-    'mitochondria': new Vector3(2.4, 2.2, -1.1),
+    'mitochondria': new Vector3(4.2, 0.6, -0.9),
     'vacuole': new Vector3(1.8, -0.1, 1.4)
   };
 

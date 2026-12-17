@@ -39,6 +39,7 @@ const announced = page => page.evaluate(() => new Promise(r => setTimeout(() => 
 async function open(browser, opts = {}, query = '') {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1366, height: 768 }, reducedMotion: opts.reducedMotion || 'no-preference', ...(opts.device || {}) });
   const page = await ctx.newPage();
+  if (opts.init) await page.addInitScript(opts.init);
   const errors = [], requests = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('request', r => requests.push(r.url()));
@@ -248,6 +249,77 @@ async function settle(page) {
     await ctx.close();
   }
 
+  console.log('Listen, results card, footer and sharing');
+  {
+    // A stand-in for the browser's speech, so the test can hear what would be read.
+    const init = () => {
+      window.__spoken = [];
+      const synth = { speaking: false, pending: false, getVoices: () => [],
+        speak(u) { window.__spoken.push(u.text); this.speaking = true; this._last = u; },
+        cancel() { this.speaking = false; window.__cancelled = (window.__cancelled || 0) + 1; } };
+      Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+      window.SpeechSynthesisUtterance = function (text) { this.text = text; };
+    };
+    const { ctx, page, errors } = await open(browser, { init });
+    ok(await page.evaluate(() => window.__spoken.length === 0), 'nothing is read aloud until someone asks');
+    await page.evaluate(() => window.__plantCell.select('golgi'));
+    await page.waitForTimeout(300);
+    const btn = page.locator('#explore-card [data-listen]');
+    ok(/Listen/.test(await btn.textContent()), 'each part card has a Listen button');
+    await btn.click();
+    const spoken = await page.evaluate(() => window.__spoken.join(' '));
+    ok(/Golgi apparatus\./.test(spoken) && /post office/.test(spoken) && !/Listen/.test(spoken), 'Listen reads the card, one sentence at a time');
+    ok(/Stop reading/.test(await btn.textContent()), 'while reading, the button says Stop reading');
+    await btn.click();
+    ok(/Listen/.test(await btn.textContent()) && await page.evaluate(() => window.__cancelled > 0), 'Stop reading stops the speech');
+    await btn.click();
+    await page.keyboard.press('Escape');
+    ok(/Listen/.test(await page.locator('#explore-card [data-listen]').textContent()), 'Escape stops reading too');
+    await btn.click();
+    await page.evaluate(() => window.__plantCell.select('nucleus'));
+    ok(/Listen/.test(await page.locator('#explore-card [data-listen]').textContent()), 'changing the part stops reading');
+
+    // Results card at the end of the challenge
+    await page.click('[data-mode="challenge"]');
+    const answers = await page.evaluate(() => window.__plantCell.state.ch.qs.map(x => x.answer));
+    const wrong = answers[1] === 'vacuole' ? 'nucleus' : 'vacuole';
+    for (let i = 0; i < answers.length; i++) {
+      if (i === 1) await page.click(`.part-btn[data-part="${wrong}"]`);
+      await page.click(`.part-btn[data-part="${answers[i]}"]`);
+      await page.click('#ch-next');
+    }
+    await page.click('#results-copy');
+    ok(await page.isVisible('#results-error') && /Error:/.test(await page.evaluate(() => getComputedStyle(document.querySelector('#results-error'), '::before').content)), 'copying without a name asks for one, with Error:');
+    await page.fill('#results-name', 'Sam Rivera');
+    const text = await page.inputValue('#results-out');
+    const missedName = await page.evaluate(id => { const b = document.querySelector(`.part-btn[data-part="${id}"]`); return b ? b.textContent : ''; }, answers[1]);
+    ok(/Name: Sam Rivera/.test(text) && /Score: 5 of 6 found on the first try/.test(text), 'results text has the name and score');
+    ok(/Missed on the first try: /.test(text) && text.split('\n').length === 5, `results text lists the part missed (${text.split('\n').pop()})`);
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.click('#results-copy');
+    await page.waitForTimeout(200);
+    ok(/Copied/.test(await page.textContent('#results-status')), 'Copy my results copies and says so');
+    ok(await page.evaluate(() => navigator.clipboard.readText()) === text, 'the clipboard holds exactly the results text');
+    const stored = await page.evaluate(() => Object.keys(localStorage).filter(k => k !== 'plantcell.lowpower').length + Object.keys(sessionStorage).length);
+    ok(stored === 0, 'nothing about the results is stored in the browser');
+
+    // Footer, noindex and share preview
+    const meta = await page.evaluate(() => ({
+      robots: (document.querySelector('meta[name="robots"]') || {}).content,
+      og: (document.querySelector('meta[property="og:image"]') || {}).content,
+      tw: (document.querySelector('meta[name="twitter:card"]') || {}).content,
+      foot: !!document.querySelector('footer.site-foot img[alt="Tideline Learning Studio"]'),
+      links: [...document.querySelectorAll('.site-foot__nav a')].map(a => a.getAttribute('href'))
+    }));
+    ok(/noindex/.test(meta.robots), 'pages ask search engines not to index this sample build');
+    ok(/^https:\/\/.+\/assets\/share\.png$/.test(meta.og) && meta.tw === 'summary_large_image', 'Open Graph and Twitter card point at the share image');
+    ok(meta.foot && meta.links.includes('teacher.html') && meta.links.includes('worksheet.html'), 'studio footer with the logo and links to the teacher guide and worksheet');
+    const img = await page.request.get(base + '/assets/share.png');
+    ok(img.ok() && (await img.body()).length > 10000, 'the share image is there');
+    ok(errors.length === 0, 'no page errors');
+    await ctx.close();
+  }
+
   console.log('Phone, 3D (iPhone 13 emulation, touch)');
   {
     const { ctx, page, errors } = await open(browser, { device: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } });
@@ -325,7 +397,7 @@ async function settle(page) {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(base + '/worksheet.html');
-    await page.waitForSelector('.ws-key');
+    await page.waitForSelector('#ws-key', { state: 'attached' });
     const w = await page.evaluate(() => ({
       blanks: document.querySelectorAll('.ws-blanks input').length,
       markers: document.querySelectorAll('.ws-diagram .d2-marker').length,
@@ -334,15 +406,45 @@ async function settle(page) {
       unlabeled: [...document.querySelectorAll('.ws input, .ws textarea')].filter(el => !el.labels || !el.labels.length).length,
       sideways: document.documentElement.scrollWidth - innerWidth
     }));
-    ok(w.blanks === 12 && w.markers === 12 && w.rows === 12 && w.think === 3, `worksheet has all 4 parts at ${vp.width}px`);
+    ok(w.blanks === 12 && w.markers === 12 && w.rows === 12 && w.think === 4, `worksheet has all 4 parts at ${vp.width}px`);
     ok(w.unlabeled === 0, 'every worksheet field has a label');
+    ok(await page.isHidden('#ws-key'), 'the answer key is hidden until a teacher asks for it');
+    const firstMarker = await page.evaluate(() => document.querySelector('.ws-diagram .d2-marker[data-for="cell-wall"] text').textContent);
+    ok(firstMarker !== '1', 'the worksheet diagram has its own numbers, not the app’s');
+    if (vp.width > 600) {
+      await page.click('#key-toggle');
+      ok(await page.isVisible('#ws-key') && (await page.getAttribute('#key-toggle', 'aria-expanded')) === 'true', 'Show the answer key reveals it');
+    }
     ok(w.sideways <= 1, 'no sideways scrolling');
     await snap(page, `worksheet-${vp.width}`);
     if (vp.width > 600) {
       await page.emulateMedia({ media: 'print' });
       ok(await page.isHidden('#print'), 'the Print button and nav are left off the printed page');
+      await page.emulateMedia({ media: 'screen' });
       if (shots) await page.pdf({ path: path.join(shots, 'worksheet.pdf'), format: 'Letter', margin: { top: '0.6in', bottom: '0.6in', left: '0.6in', right: '0.6in' } });
     }
+    ok(errors.length === 0, 'no page errors');
+    await ctx.close();
+  }
+
+  console.log('Teacher guide');
+  for (const vp of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
+    const ctx = await browser.newContext({ viewport: vp });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto(base + '/teacher.html');
+    const t = await page.textContent('main');
+    ok(/MS-LS1-2/.test(t) && /20-minute lesson plan/.test(t) && (await page.locator('.tg-mis dt').count()) === 3, `teacher guide has goals, the lesson plan and 3 misconceptions at ${vp.width}px`);
+    ok((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 1, 'no sideways scrolling');
+    if (vp.width > 600) {
+      await page.emulateMedia({ media: 'print' });
+      const pdf = await page.pdf({ format: 'Letter' });
+      const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+      ok(pages === 1, `it prints on one Letter page (${pages})`);
+      if (shots) fs.writeFileSync(path.join(shots, 'teacher.pdf'), pdf);
+    }
+    await snap(page, `teacher-${vp.width}`);
     ok(errors.length === 0, 'no page errors');
     await ctx.close();
   }
