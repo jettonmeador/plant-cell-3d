@@ -1,0 +1,212 @@
+/* =====================================================================
+   Inside a plant cell · page styles
+   Tokens only (see tokens.css, including the project additions at the end).
+   ===================================================================== */
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: absolute; left: var(--tl-space-4); top: calc(-1 * var(--tl-space-9)); z-index: 20;
+  background: var(--tl-action); color: var(--tl-text-on-brand);
+  padding: var(--tl-space-3) var(--tl-space-4); border-radius: var(--tl-radius-sm);
+}
+.skip-link:focus { top: var(--tl-space-3); }
+
+.tl-nav__inner { min-height: 60px; }
+.app-subject { margin-left: auto; }
+
+/* ---------- Page frame ---------- */
+.app { max-width: 88rem; margin: 0 auto; padding: var(--tl-space-5) var(--tl-space-5) var(--tl-space-7); }
+.app__intro { margin-bottom: var(--tl-space-5); }
+.app__title { margin-bottom: var(--tl-space-2); }
+.app__lead { margin: 0; max-width: var(--tl-measure); color: var(--tl-text-muted); font-size: var(--tl-text-reading); }
+.app__grid { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: var(--tl-space-6); align-items: start; }
+.app__foot { margin-top: var(--tl-space-7); padding-top: var(--tl-space-4); border-top: var(--tl-border-hairline) solid var(--tl-border); font-size: var(--tl-text-sm); color: var(--tl-text-muted); }
+.app__foot p { margin: 0 0 var(--tl-space-2); }
+.app__noscript { padding: var(--tl-space-5); }
+
+/* ---------- Stage ---------- */
+.stage { position: sticky; top: var(--tl-space-4); min-width: 0; }
+.stage__view {
+  position: relative;
+  height: clamp(20rem, calc(100vh - 19rem), 46rem);
+  min-height: 22rem;
+  background: var(--tl-stage-bg);
+  border: var(--tl-border-hairline) solid var(--tl-border);
+  border-radius: var(--tl-radius-sm);
+  overflow: hidden;
+  touch-action: none;
+}
+.stage__view:focus-visible { outline: var(--tl-focus-width) solid var(--tl-focus); outline-offset: var(--tl-focus-offset); }
+.stage__canvas { display: block; width: 100%; height: 100%; }
+.stage__loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--tl-text-muted); }
+.stage__label {
+  position: absolute; left: 0; top: 0; z-index: 2;
+  pointer-events: none;
+  padding: var(--tl-space-1) var(--tl-space-3);
+  background: var(--tl-text);
+  color: var(--tl-text-on-brand);
+  font-size: var(--tl-text-sm);
+  font-weight: var(--tl-weight-medium);
+  border-radius: var(--tl-radius-sm);
+  box-shadow: var(--tl-shadow-md);
+  white-space: nowrap;
+}
+.stage__help { margin: var(--tl-space-3) 0 var(--tl-space-3); font-size: var(--tl-text-sm); color: var(--tl-text-muted); }
+.stage__tools { display: flex; flex-wrap: wrap; gap: var(--tl-space-3); }
+.stage__note { margin-top: var(--tl-space-4); font-size: var(--tl-text-base); }
+
+/* Toggle buttons: a small check box shows the on state, with aria-pressed for screen readers */
+.toggle { gap: var(--tl-space-2); }
+.toggle__box {
+  width: 16px; height: 16px; flex: none;
+  border: var(--tl-border-thick) solid currentColor;
+  border-radius: var(--tl-radius-sm);
+  display: inline-grid; place-items: center;
+}
+.toggle[aria-pressed="true"] { background: var(--tl-color-teal-tint); }
+.toggle[aria-pressed="true"] .toggle__box { background: var(--tl-action); border-color: var(--tl-action); }
+.toggle[aria-pressed="true"] .toggle__box::after {
+  content: ''; width: 5px; height: 9px; margin-top: -2px;
+  border: solid var(--tl-text-on-brand); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.toggle[hidden] { display: none; }
+
+/* ---------- Side panel ---------- */
+.panel { min-width: 0; }
+.modes { display: flex; border-bottom: var(--tl-border-hairline) solid var(--tl-border); margin-bottom: var(--tl-space-5); }
+.modes__btn {
+  flex: 1 1 auto;
+  min-height: 48px;
+  padding: var(--tl-space-2) var(--tl-space-2);
+  background: transparent; border: 0;
+  border-bottom: var(--tl-border-accent) solid transparent;
+  font-family: var(--tl-font-body); font-size: var(--tl-text-sm); font-weight: var(--tl-weight-medium);
+  color: var(--tl-text-muted);
+  cursor: pointer;
+}
+.modes__btn:hover { color: var(--tl-text); border-bottom-color: var(--tl-border); }
+.modes__btn[aria-pressed="true"] { color: var(--tl-text); font-weight: var(--tl-weight-semibold); border-bottom-color: var(--tl-accent); }
+.modes__btn:focus-visible { outline: var(--tl-focus-width) solid var(--tl-focus); outline-offset: 0; }
+
+/* Info card */
+.info { padding: var(--tl-space-5); }
+.info__name { font-family: var(--tl-font-heading); font-size: var(--tl-text-lg); font-weight: var(--tl-weight-semibold); line-height: var(--tl-leading-snug); margin: var(--tl-space-2) 0 var(--tl-space-3); }
+.info__does, .info__like, .info__animal { font-size: var(--tl-text-reading); margin: 0 0 var(--tl-space-4); }
+.info__sub { font-size: var(--tl-text-xs); font-weight: var(--tl-weight-semibold); letter-spacing: var(--tl-tracking-label); text-transform: uppercase; color: var(--tl-color-teal); margin: var(--tl-space-4) 0 var(--tl-space-1); }
+.info__animal { margin-bottom: 0; }
+.info__animal .tl-tag { margin-right: var(--tl-space-1); }
+.tag--no { background: var(--tl-color-gold-tint); color: var(--tl-text); }
+.info__actions { margin-top: var(--tl-space-3); }
+.info [tabindex="-1"]:focus { outline: none; }
+
+/* Tour */
+.tour__top { margin-bottom: var(--tl-space-4); }
+.tour__count { margin: 0 0 var(--tl-space-2); font-size: var(--tl-text-sm); font-weight: var(--tl-weight-semibold); color: var(--tl-text-muted); }
+.tour__line { margin: 0; font-family: var(--tl-font-heading); font-style: italic; font-size: var(--tl-text-base); color: var(--tl-text-muted); }
+.tour__line:focus { outline: none; }
+.tour__nav { margin-top: var(--tl-space-4); }
+
+/* Challenge */
+.challenge__q { font-family: var(--tl-font-heading); font-size: var(--tl-text-md); font-weight: var(--tl-weight-regular); line-height: 1.4; margin: var(--tl-space-2) 0 var(--tl-space-2); }
+.challenge__q:focus { outline: none; }
+.challenge__how { margin: 0 0 var(--tl-space-3); font-size: var(--tl-text-sm); color: var(--tl-text-muted); }
+.challenge__feedback:empty { display: none; }
+.challenge__feedback .tl-quiz__feedback { margin: 0 0 var(--tl-space-4); font-size: var(--tl-text-reading); }
+.tl-quiz__feedback.is-correct { border-left-color: var(--tl-color-success); }
+.tl-quiz__feedback.is-correct strong { color: var(--tl-color-success); }
+.tl-quiz__feedback.is-incorrect { border-left-color: var(--tl-color-error); }
+.tl-quiz__feedback.is-incorrect strong { color: var(--tl-color-error); }
+
+/* ---------- Parts list ---------- */
+.parts { margin-top: var(--tl-space-6); }
+.parts__title { font-family: var(--tl-font-heading); font-size: var(--tl-text-md); font-weight: var(--tl-weight-semibold); margin: 0 0 var(--tl-space-1); }
+.parts__title:focus { outline: none; }
+.parts__hint { margin: 0 0 var(--tl-space-3); font-size: var(--tl-text-sm); color: var(--tl-text-muted); }
+.parts__list { list-style: none; margin: 0; padding: 0; border-top: var(--tl-border-hairline) solid var(--tl-border); }
+.part-btn {
+  display: grid; grid-template-columns: 1.75rem 14px 1fr auto; gap: var(--tl-space-3); align-items: center;
+  width: 100%; min-height: 48px;
+  padding: var(--tl-space-2) var(--tl-space-3);
+  background: transparent; border: 0; border-bottom: var(--tl-border-hairline) solid var(--tl-border);
+  font-family: var(--tl-font-body); font-size: var(--tl-text-base); color: var(--tl-text);
+  text-align: left; cursor: pointer;
+}
+.part-btn:hover { background: var(--tl-bg-raised); }
+.part-btn:hover .part-btn__name { text-decoration: underline; text-decoration-color: var(--tl-border-control); text-underline-offset: 4px; }
+.part-btn:focus-visible { outline: var(--tl-focus-width) solid var(--tl-focus); outline-offset: -2px; }
+.part-btn[aria-pressed="true"] { background: var(--tl-color-teal-tint); box-shadow: inset 3px 0 0 var(--tl-action); }
+.part-btn[aria-pressed="true"] .part-btn__name { font-weight: var(--tl-weight-semibold); }
+.part-btn__num { font-family: var(--tl-font-heading); font-style: italic; font-size: var(--tl-text-md); line-height: 1; color: var(--tl-text-muted); }
+.part-btn__swatch { width: 14px; height: 14px; border-radius: var(--tl-radius-round); border: var(--tl-border-hairline) solid var(--tl-border-control); }
+.part-btn__note { font-size: var(--tl-text-xs); font-weight: var(--tl-weight-semibold); color: var(--tl-text-muted); }
+.part-btn.is-missing .part-btn__swatch { opacity: 0.35; }
+body[data-mode="challenge"] .part-btn__swatch { visibility: hidden; }
+
+.sw-cell-wall { background: var(--tl-cell-wall); }
+.sw-cell-membrane { background: var(--tl-cell-membrane); }
+.sw-cytoplasm { background: var(--tl-cell-cytoplasm); }
+.sw-nucleus { background: var(--tl-cell-nucleus); }
+.sw-nucleolus { background: var(--tl-cell-nucleolus); }
+.sw-ribosomes { background: var(--tl-cell-ribosome); }
+.sw-rough-er { background: var(--tl-cell-rough-er); }
+.sw-golgi { background: var(--tl-cell-golgi); }
+.sw-smooth-er { background: var(--tl-cell-smooth-er); }
+.sw-chloroplasts { background: var(--tl-cell-chloroplast); }
+.sw-mitochondria { background: var(--tl-cell-mitochondrion); }
+.sw-vacuole { background: var(--tl-cell-vacuole); }
+
+/* ---------- 2D diagram (fallback) ---------- */
+.is-2d .stage__view { height: auto; min-height: 0; touch-action: auto; }
+.diagram__svg { display: block; width: 100%; height: auto; }
+.d2-part { cursor: pointer; transition: opacity var(--tl-duration-fade) var(--tl-ease); }
+.d2-part.is-faded { opacity: 0.08; pointer-events: none; }
+.d2-wall { fill: var(--tl-cell-wall); stroke: var(--tl-cell-granum); stroke-opacity: 0.25; stroke-width: 1.5; }
+.d2-membrane { fill: none; stroke: var(--tl-cell-membrane); stroke-width: 8; }
+.d2-cyto { fill: var(--tl-cell-cytoplasm); }
+.d2-hit-stroke { fill: none; stroke: transparent; pointer-events: stroke; }
+.d2-vacuole { fill: var(--tl-cell-vacuole); stroke: var(--tl-cell-rough-er); stroke-width: 2; }
+.d2-nucleus { fill: var(--tl-cell-nucleus); }
+.d2-nucleus-inner { fill: var(--tl-cell-nucleus-inner); }
+.d2-nucleolus { fill: var(--tl-cell-nucleolus); }
+.d2-rer { fill: none; stroke: var(--tl-cell-rough-er); stroke-width: 8; stroke-linecap: round; }
+.d2-ser { fill: none; stroke: var(--tl-cell-smooth-er); stroke-width: 8; stroke-linecap: round; }
+.d2-golgi path { fill: none; stroke: var(--tl-cell-golgi); stroke-width: 8; stroke-linecap: round; }
+.d2-golgi circle { fill: var(--tl-cell-golgi); }
+.d2-ribo { fill: var(--tl-cell-ribosome); }
+.d2-chloro { fill: var(--tl-cell-chloroplast); }
+.d2-granum rect { fill: var(--tl-cell-granum); }
+.d2-mito { fill: var(--tl-cell-mitochondrion); }
+.d2-cristae { fill: none; stroke: var(--tl-cell-cristae); stroke-width: 2.5; stroke-linejoin: round; }
+.d2-part.is-hover, .d2-part.is-selected { filter: brightness(1.12); }
+.d2-part.is-selected .d2-wall, .d2-part.is-selected .d2-vacuole, .d2-part.is-selected .d2-nucleus,
+.d2-part.is-selected .d2-chloro, .d2-part.is-selected .d2-mito, .d2-part.is-selected .d2-nucleolus,
+.d2-part.is-selected .d2-cyto { stroke: var(--tl-text); stroke-width: 3; }
+.d2-part.is-selected .d2-membrane { stroke: var(--tl-cell-golgi); }
+.d2-marker circle { fill: var(--tl-bg-raised); stroke: var(--tl-text); stroke-width: 1.5; }
+.d2-marker text { font-family: var(--tl-font-body); font-size: 16px; font-weight: var(--tl-weight-semibold); fill: var(--tl-text); }
+.d2-marker { pointer-events: none; transition: opacity var(--tl-duration-fade) var(--tl-ease); }
+.d2-marker.is-faded { opacity: 0.15; }
+.hide-markers .d2-markers { display: none; }
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 1080px) {
+  .app__grid { grid-template-columns: minmax(0, 1fr) 21rem; gap: var(--tl-space-5); }
+}
+@media (max-width: 860px) {
+  .app { padding: var(--tl-space-4) var(--tl-space-4) var(--tl-space-6); }
+  .app__grid { grid-template-columns: minmax(0, 1fr); }
+  .stage { position: static; }
+  .stage__view { height: min(56vh, 84vw); min-height: 18rem; max-height: 34rem; }
+  .app__intro { margin-bottom: var(--tl-space-4); }
+  .app__lead { font-size: var(--tl-text-base); }
+  .tl-nav__inner { flex-wrap: nowrap; padding-top: 0; }
+}
+@media (max-width: 480px) {
+  .app-subject { display: none; }
+  .stage__tools .tl-btn { flex: 1 1 auto; }
+  .modes__btn { font-size: var(--tl-text-sm); padding: var(--tl-space-2) var(--tl-space-1); }
+  .info { padding: var(--tl-space-4); }
+}

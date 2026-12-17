@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside a plant cell · Tideline Learning Studio</title>
+<meta name="description" content="Explore a 3D plant cell: turn it, zoom in, click each part to learn what it does, take a guided tour and try the find-it challenge. Grade 7 life science.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="tl-base">
+<a class="skip-link" href="#parts-h">Skip to the parts list</a>
+
+<header class="tl-nav">
+  <div class="tl-nav__inner">
+    <span class="tl-nav__brand"><img src="assets/logo-lockup.svg" alt="Tideline Learning Studio"></span>
+    <span class="tl-label app-subject">Grade 7 life science</span>
+  </div>
+</header>
+
+<main class="app" id="main">
+  <div class="app__intro">
+    <h1 class="tl-h2 app__title">Inside a plant cell</h1>
+    <p class="app__lead">Turn the cell, zoom in and pick any part to find out what it does. Then take the tour or try the find-it challenge.</p>
+  </div>
+
+  <div class="app__grid">
+    <section class="stage" aria-labelledby="stage-h">
+      <h2 id="stage-h" class="visually-hidden">Cell model</h2>
+      <div class="stage__view" id="view" tabindex="0" role="application" aria-roledescription="3D model" aria-label="Plant cell model" aria-describedby="view-help">
+        <div class="stage__label" id="label" hidden></div>
+        <p class="stage__loading" id="loading">Loading the cell…</p>
+      </div>
+      <p class="stage__help" id="view-help">Drag to turn the cell. Scroll or pinch to zoom. With a keyboard, use the arrow keys to turn and + or − to zoom.</p>
+      <div class="stage__tools">
+        <button type="button" class="tl-btn tl-btn--secondary tl-btn--sm" id="btn-reset">Reset view</button>
+        <button type="button" class="tl-btn tl-btn--secondary tl-btn--sm toggle" id="btn-animal" aria-pressed="false"><span class="toggle__box" aria-hidden="true"></span>Compare with an animal cell</button>
+        <button type="button" class="tl-btn tl-btn--secondary tl-btn--sm toggle" id="btn-motion" aria-pressed="false"><span class="toggle__box" aria-hidden="true"></span>Pause motion</button>
+        <button type="button" class="tl-btn tl-btn--secondary tl-btn--sm toggle" id="btn-power" aria-pressed="false"><span class="toggle__box" aria-hidden="true"></span>Low power</button>
+      </div>
+      <p class="tl-callout stage__note" id="animal-note" hidden><span class="tl-callout__title">Animal cell view</span>The cell wall, the chloroplasts and the large central vacuole have faded out, because animal cells don’t have them. Everything else stays.</p>
+    </section>
+
+    <aside class="panel" aria-label="Learn about the cell">
+      <div class="modes" role="group" aria-label="Choose an activity">
+        <button type="button" class="modes__btn" data-mode="explore" aria-pressed="true">Explore</button>
+        <button type="button" class="modes__btn" data-mode="tour" aria-pressed="false">Guided tour</button>
+        <button type="button" class="modes__btn" data-mode="challenge" aria-pressed="false">Find-it challenge</button>
+      </div>
+
+      <section class="mode" id="mode-explore" aria-labelledby="explore-h">
+        <h2 class="visually-hidden" id="explore-h">Explore</h2>
+        <div id="explore-card"></div>
+      </section>
+
+      <section class="mode" id="mode-tour" aria-labelledby="tour-h" hidden>
+        <h2 class="visually-hidden" id="tour-h">Guided tour</h2>
+        <div id="tour-body"></div>
+      </section>
+
+      <section class="mode" id="mode-challenge" aria-labelledby="challenge-h" hidden>
+        <h2 class="visually-hidden" id="challenge-h">Find-it challenge</h2>
+        <div id="challenge-body"></div>
+      </section>
+
+      <section class="parts" aria-labelledby="parts-h">
+        <h2 class="parts__title" id="parts-h" tabindex="-1">Parts of the cell</h2>
+        <p class="parts__hint" id="parts-hint">Choose a part to see what it does. The numbers follow the tour.</p>
+        <ol class="parts__list" id="parts-list"></ol>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="app__foot">
+    <p>Science checked against <a href="https://openstax.org/books/biology-2e/pages/4-3-eukaryotic-cells">OpenStax Biology 2e, section 4.3</a>. Sizes in the model aren’t to scale: real ribosomes are far smaller.</p>
+    <p><a id="view-switch" href="?view=2d">Show the flat 2D diagram instead</a></p>
+  </footer>
+</main>
+
+<div class="visually-hidden" aria-live="polite" id="announce"></div>
+<noscript><p class="app__noscript">This activity needs JavaScript to run.</p></noscript>
+<script src="dist/app.js"></script>
+</body>
+</html>
